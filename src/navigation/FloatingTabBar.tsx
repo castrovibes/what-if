@@ -95,7 +95,7 @@ export const FloatingTabBar = ({ state, descriptors, navigation, insets }: Botto
             const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
             if (focused || event.defaultPrevented) return;
             haptic.selection();
-            navigation.navigate({ name: route.name, merge: true } as never);
+            navigation.navigate(route.name, route.params, { merge: true });
           };
           return (
             <Pressable

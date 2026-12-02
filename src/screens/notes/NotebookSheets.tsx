@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { View, TextInput, Keyboard, Platform, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useState } from 'react';
+import { View, TextInput, StyleSheet } from 'react-native';
 import { useTheme } from '../../providers/ThemeProvider';
 import { Typography, Spacing } from '../../utils/deviceHelpers';
 import { BottomSheet, Button, ListRow } from '../../ui/components';
 import { useSurface, PINK, INPUT_RADIUS } from '../../ui/surface';
+import { useKeyboardSpacer } from '../../ui/keyboard';
 import { GENERAL_FOLDER_ID, Note, NoteFolder, noteDisplayTitle } from '../../db/repositories/notes';
 
 /** Folder names are short tab labels. */
@@ -199,27 +199,6 @@ export const NotebookNoteSheet = ({
     </BottomSheet>
   );
 };
-
-/**
- * Room for the keyboard under a sheet's text field. iOS modals don't resize for the
- * keyboard, so the sheet would sit behind it; Android's modal window resizes itself.
- */
-function useKeyboardSpacer(): number {
-  const insets = useSafeAreaInsets();
-  const [height, setHeight] = useState(0);
-  useEffect(() => {
-    if (Platform.OS !== 'ios') return;
-    const show = Keyboard.addListener('keyboardWillShow', e =>
-      setHeight(Math.max(0, e.endCoordinates.height - insets.bottom)),
-    );
-    const hide = Keyboard.addListener('keyboardWillHide', () => setHeight(0));
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, [insets.bottom]);
-  return height;
-}
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },

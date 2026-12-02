@@ -117,6 +117,8 @@ export const PromptEditorScreen = () => {
             onChangeText={setText}
             maxLength={USER_PROMPT_MAX_LENGTH}
             multiline
+            returnKeyType="done"
+            submitBehavior="blurAndSubmit"
             autoFocus={!editingId}
             placeholder="What if…"
             placeholderTextColor={colors.iconInactive}

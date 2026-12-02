@@ -22,6 +22,7 @@ import { Typography, Spacing } from '../../utils/deviceHelpers';
 import { Screen, Dot } from '../../ui/components';
 import { useSurface, PINK } from '../../ui/surface';
 import { haptic } from '../../ui/haptics';
+import { useKeyboardUp } from '../../ui/keyboard';
 import { useTabBarInset } from '../../navigation/tabBarInset';
 import { CreateStackParamList } from '../../navigation/types';
 import { findAgeGroup } from '../../data/ageGroups';
@@ -31,25 +32,6 @@ import { useRecentPrompts } from '../../hooks/useRecentPrompts';
 import { usePersonalization } from '../../hooks/usePersonalization';
 import { useNoteAutosave } from './NoteEditorAutosave';
 import { NoteEditorPromptMenu, NoteEditorPromptMenuBackdrop } from './NoteEditorPromptMenu';
-
-/** Whether the software keyboard is up (it covers the floating tab bar while it is). */
-const useKeyboardUp = () => {
-  const [up, setUp] = useState(false);
-  useEffect(() => {
-    const ios = Platform.OS === 'ios';
-    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () =>
-      setUp(true),
-    );
-    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () =>
-      setUp(false),
-    );
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
-  return up;
-};
 
 /**
  * Write a note (docs/NOTES_PLAN.md): optionally about a recently played prompt, with an
@@ -179,6 +161,17 @@ export const NoteEditorScreen = () => {
             <Feather name="chevron-down" size={14} color={colors.iconDefault} />
           </TouchableOpacity>
           <View style={styles.headerSpacer} />
+          {keyboardUp && (
+            <TouchableOpacity
+              onPress={Keyboard.dismiss}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Done"
+              accessibilityHint="Hides the keyboard"
+            >
+              <Text style={styles.done}>Done</Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             onPress={() =>
               // Back to the Notebook below rather than stacking another (React Navigation 7's
@@ -288,6 +281,11 @@ const styles = StyleSheet.create({
   headerSpacer: {
     flex: 1,
     minWidth: Spacing.sm,
+  },
+  done: {
+    color: PINK,
+    fontSize: Typography.body,
+    fontFamily: 'Inter-SemiBold',
   },
   // The kit Pill, but able to shrink so a long prompt is cut to one line.
   pill: {

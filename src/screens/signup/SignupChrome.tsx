@@ -10,8 +10,8 @@ import {
   TextInputProps,
   TouchableOpacity,
   StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
+  Keyboard,
+  Pressable,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -19,6 +19,7 @@ import { Edge } from 'react-native-safe-area-context';
 import { useTheme } from '../../providers/ThemeProvider';
 import { useSurface, PINK, INPUT_RADIUS } from '../../ui/surface';
 import { Screen } from '../../ui/components';
+import { useKeyboardSpacer } from '../../ui/keyboard';
 import { SignupMode } from '../../navigation/types';
 import { Typography, Spacing } from '../../utils/deviceHelpers';
 
@@ -92,7 +93,13 @@ export const SignupHeader = ({ step, onBack }: { step?: number; onBack?: () => v
   );
 };
 
-/** Screen frame: header on top, scrollable-ish content, a footer pinned above the keyboard. */
+/**
+ * Screen frame: header on top, the content, and a footer that rides above the keyboard.
+ * Sign-up is a modal sheet, where KeyboardAvoidingView measures its own position wrongly
+ * and leaves the footer under the keyboard; the sheet ends at the bottom of the screen,
+ * so padding by the keyboard's height (less the safe-area inset Screen already adds)
+ * puts the footer right on top of it.
+ */
 export const SignupLayout = ({
   header,
   children,
@@ -101,18 +108,20 @@ export const SignupLayout = ({
   header: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-}) => (
-  <Screen edges={MODAL_EDGES}>
-    {header}
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <View style={styles.body}>{children}</View>
-      {footer && <View style={styles.footer}>{footer}</View>}
-    </KeyboardAvoidingView>
-  </Screen>
-);
+}) => {
+  const keyboard = useKeyboardSpacer();
+  return (
+    <Screen edges={MODAL_EDGES}>
+      {header}
+      <View style={[styles.flex, { paddingBottom: keyboard }]}>
+        <Pressable style={styles.body} onPress={Keyboard.dismiss} accessible={false}>
+          {children}
+        </Pressable>
+        {footer && <View style={styles.footer}>{footer}</View>}
+      </View>
+    </Screen>
+  );
+};
 
 export const SignupTitle = ({ children }: { children: string }) => {
   const surface = useSurface();
