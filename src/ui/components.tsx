@@ -11,6 +11,7 @@ import {
   Text,
   TouchableOpacity,
   Pressable,
+  Keyboard,
   Modal,
   StyleSheet,
   StyleProp,
@@ -29,6 +30,7 @@ import { useTheme } from '../providers/ThemeProvider';
 import { Typography, Spacing } from '../utils/deviceHelpers';
 import { useSurface, PINK, CARD_RADIUS, INPUT_RADIUS } from './surface';
 import { useTabBarInset } from '../navigation/tabBarInset';
+import { KEYBOARD_DISMISS_SCROLL_PROPS } from './keyboard';
 
 type IconName = keyof typeof Feather.glyphMap;
 
@@ -116,6 +118,7 @@ export const ScreenScroll = ({
       style={ui.scroll}
       contentContainerStyle={[ui.scrollContent, { paddingBottom: Spacing.xl + tabInset }, contentStyle]}
       showsVerticalScrollIndicator={false}
+      {...KEYBOARD_DISMISS_SCROLL_PROPS}
     >
       {children}
     </ScrollView>
@@ -148,6 +151,7 @@ export function ScreenList<T>({
       style={ui.scroll}
       contentContainerStyle={[ui.scrollContent, { paddingBottom: Spacing.xl + tabInset }, contentStyle]}
       showsVerticalScrollIndicator={false}
+      {...KEYBOARD_DISMISS_SCROLL_PROPS}
       data={data ?? []}
       renderItem={renderItem}
       keyExtractor={keyExtractor}
@@ -442,9 +446,12 @@ export const BottomSheet = ({
             },
           ]}
         >
-          <View style={[ui.sheetHandle, { backgroundColor: surface.border }]} />
-          <Text style={[ui.sheetTitle, { color: colors.textPrimary }]}>{title}</Text>
-          {children}
+          {/* A tap on the sheet outside a field or button puts the keyboard away. */}
+          <Pressable onPress={Keyboard.dismiss} accessible={false}>
+            <View style={[ui.sheetHandle, { backgroundColor: surface.border }]} />
+            <Text style={[ui.sheetTitle, { color: colors.textPrimary }]}>{title}</Text>
+            {children}
+          </Pressable>
         </Animated.View>
       </View>
     </Modal>

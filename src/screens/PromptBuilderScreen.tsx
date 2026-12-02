@@ -152,10 +152,12 @@ export const PromptBuilderScreen = () => {
                     placeholderTextColor={colors.iconInactive}
                     value={value}
                     onChangeText={v => setFill(i, v)}
+                    returnKeyType="done"
                   />
                   <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
                     contentContainerStyle={localStyles.suggestions}
                   >
                     {slot.suggestions.map(s => (

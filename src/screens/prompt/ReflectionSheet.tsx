@@ -8,6 +8,7 @@ import { useSurface, INPUT_RADIUS } from '../../ui/surface';
 import { BottomSheet, Button } from '../../ui/components';
 import { toast } from '../../ui/toast';
 import { haptic } from '../../ui/haptics';
+import { useKeyboardSpacer } from '../../ui/keyboard';
 
 // Prompts a child has actually talked about: the deck offers a reflection when a
 // prompt leaves after being on top at least this long.
@@ -38,6 +39,8 @@ export const ReflectionSheet = ({
   const surface = useSurface();
   const [note, setNote] = useState('');
   const [rating, setRating] = useState<number | null>(null);
+  // Keeps the note and Save above the keyboard (iOS modals don't resize for it).
+  const keyboard = useKeyboardSpacer();
   // Keeps showing the prompt while the sheet slides away after it's set to null.
   const shown = useRef<Prompt | null>(null);
   if (prompt) shown.current = prompt;
@@ -112,7 +115,7 @@ export const ReflectionSheet = ({
         onChangeText={setNote}
         multiline
       />
-      <View style={styles.buttons}>
+      <View style={[styles.buttons, { marginBottom: keyboard }]}>
         <View style={styles.flex}>
           <Button label="Cancel" variant="secondary" onPress={onClose} />
         </View>

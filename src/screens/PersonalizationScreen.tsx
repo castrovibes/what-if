@@ -86,6 +86,7 @@ const Field = ({
         placeholderTextColor={colors.iconInactive}
         value={value}
         onChangeText={onChange}
+        returnKeyType="done"
       />
     </View>
   );
